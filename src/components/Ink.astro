@@ -1,0 +1,77 @@
+---
+interface Props {
+  type:
+    | 'star'
+    | 'rays'
+    | 'apple'
+    | 'underline'
+    | 'pen'
+    | 'message'
+    | 'download'
+    | 'arrow'
+    | 'menu'
+    | 'play'
+    | 'plus'
+  class?: string
+}
+const { type, class: cls } = Astro.props
+const size =
+  type === 'underline' ? '0 0 400 50' : type === 'star' || type === 'rays' ? '0 0 64 64' : '0 0 24 24'
+---
+
+<svg
+  viewBox={size}
+  aria-hidden="true"
+  class={cls}
+  width="24"
+  height="24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  preserveAspectRatio={type === 'underline' ? 'none' : 'xMidYMid meet'}
+>
+  {type === 'star' && (
+    <path
+      d="M32 2Q35 27 61 32Q36 35 32 62Q27 37 3 32Q28 28 32 2Z"
+      fill="var(--spark,#ffde52)"
+      stroke-width="3.5"
+    />
+  )}
+  {type === 'rays' && (
+    <g fill="currentColor" stroke="none">
+      <path d="M9 46 49 55Q51 56 49 59L5 55Q-1 51 9 46M18 18Q20 13 25 17L54 47Q55 50 51 49L18 25Q14 22 18 18M47 4Q51 1 54 7L62 41Q61 45 59 42L44 11Q42 6 47 4" />
+    </g>
+  )}
+  {type === 'underline' && (
+    <path
+      stroke="none"
+      fill="currentColor"
+      d="M3 17Q152 3 376 2L368 6L397 4L389 10L399 14L384 18L397 20L383 23L391 28Q262 27 64 44L87 40L12 49L18 44L3 42L15 38L6 36L22 32L1 31L13 26L0 22L14 21Z"
+    />
+  )}
+  {type === 'apple' && (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M17.2.5c.1 1.3-.5 2.7-1.4 3.7-.9 1-2.2 1.8-3.5 1.7-.2-1.3.5-2.8 1.3-3.6.9-1 2.4-1.7 3.6-1.8Zm4.4 16.7c-.5 1.1-.8 1.7-1.5 2.7-1 1.5-2.3 3.4-4 3.4-1.5 0-1.9-1-4.1-1-2.1 0-2.7 1-4.2 1-1.7 0-2.9-1.8-4-3.5C1 15.4.7 10.3 3.3 7.7 5 6 7.5 5.5 10 6.4c.8.3 1.5.6 2.1.6.5 0 1.6-.5 2.6-.8 2.5-.8 5.1-.1 6.6 2-3.8 2.3-3.8 7 .3 9Z"
+    />
+  )}
+  {type === 'pen' && (
+    <>
+      <path d="m4 16 13-13q1-1 2 0l2 2q1 1 0 2L8 20l-5 1 1-5Zm10-10 4 4M4 16l4 4M14 21h7" />
+    </>
+  )}
+  {type === 'message' && (
+    <>
+      <path d="M21.5 11a9.5 8.5 0 0 1-12.7 8L3 21l1.5-5A9.5 8.5 0 1 1 21.5 11Z" />
+      <path d="M8 11h.2m3.7 0h.2m3.7 0h.2" stroke-width="2.6" />
+    </>
+  )}
+  {type === 'download' && <path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4" />}
+  {type === 'arrow' && <path d="M4 12h16m-6-6 6 6-6 6" />}
+  {type === 'menu' && <path d="M3 6h18M3 12h18M3 18h18" />}
+  {type === 'play' && <path d="M5 4Q5 2 7 3L21 11Q22 12 21 13L7 21Q5 22 5 20Z" fill="currentColor" />}
+  {type === 'plus' && <path d="M4 12h16M12 4v16" />}
+</svg>

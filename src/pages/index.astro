@@ -1,0 +1,273 @@
+---
+import { release } from '../lib/release'
+import { getImage } from 'astro:assets'
+import '@fontsource-variable/outfit'
+import '../styles/site.css'
+import Ink from '../components/Ink.astro'
+import InkScene from '../components/InkScene.astro'
+import Playground from '../components/Playground'
+import ExportOrder from '../components/ExportOrder'
+import Showcase from '../components/Showcase'
+import Viewer from '../components/Viewer'
+import SiteHeader from '../components/SiteHeader.astro'
+import { works } from '../lib/works'
+import bubble from '../assets/bubble.png'
+import dual from '../assets/dual.png'
+import pages from '../assets/publication-edit.png'
+
+const shots = await Promise.all(
+  [pages, bubble, dual].map(
+    async (src) => (await getImage({ src, width: 1550, format: 'webp', quality: 87 })).src,
+  ),
+)
+const questions = [
+  [
+    '在线体验和 Mac 版有什么区别？',
+    '在网页里可以添加对白、调整气泡和保存 PNG。Mac 版还支持 20 种样式、多页漫画、图片和视频图层、拼图、批量导出和项目历史，还能把图片按自定义顺序导入抖音、快手。',
+  ],
+  [
+    '我选择的图片会上传吗？',
+    '不会。在线编辑和 PNG 导出都在当前浏览器完成，无需登录。刷新或关闭页面后，未保存的编辑会丢失。',
+  ],
+  [
+    '如何安装 Mac 版？',
+    '需要 macOS 15 或更高版本，支持 Apple Silicon 和 Intel。打开下载的 DMG，将「漫格」拖入「应用程序」。目前提供本地签名的预览版，尚未通过 Apple 公证，系统可能会阻止打开。',
+  ],
+  [
+    '如何保存作品，方便以后继续编辑？',
+    '网页端可以下载合成后的 PNG。要保留独立的图层和对白，请在 Mac 版中创建作品，按 ⌘S 保存到本地项目库，也可以导出 .sbe 工程。',
+  ],
+  [
+    '怎样把作品导入抖音和快手？',
+    '首次使用时，在 Chrome 加载 Mac 版随附的扩展，登录相应平台的创作者中心。按 ⌘E 打开「导出成品」，在「其他平台」选择抖音、快手或两者，选择当前页或全部页。导出后图片会进入对应账号的图文编辑页，由你核对顺序、配乐并确认发布。',
+  ],
+  [
+    '自定义导出顺序会改变原工程吗？',
+    '不会。选择「全部页」后，点「自定义顺序」，拖动缩略图或用上下箭头排序，点「完成」。顺序只对本次选中的平台生效，工程和本地导出的页序保持不变。点「默认顺序」即可还原。',
+  ],
+  [
+    '如何一次导出多张图片？',
+    '在 Mac 版中多选图片导入，同一项目里每张图对应一页。在底部调整页序，按 ⌘E 选择「全部页」，设置格式和保存位置即可导出。',
+  ],
+]
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Ckrey 漫画气泡编辑器。为图片添加对白气泡、人物信息框和漫画分格。在线体验并保存作品，或下载 macOS 版。"
+    />
+    <meta name="theme-color" content="#fffdf8" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href="/title.woff2" crossorigin />
+    <title>Ckrey · 让画面开口说话 | 漫画气泡编辑器</title>
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <section class="hero" id="home">
+        <div class="wrap hero-layout">
+          <div class="intro">
+            <div class="sticker">
+              <Ink type="pen" />
+              漫画气泡编辑器
+            </div>
+            <h1>
+              <span>
+                让画面，
+                <Ink type="rays" class="headline-rays" />
+              </span>
+              <span>
+                <b>
+                  开口说话
+                  <Ink type="underline" />
+                </b>
+                。
+              </span>
+            </h1>
+            <p>
+              用 Ckrey 给图片添加对白气泡、分镜和特效，
+              <br class="desktop" />
+              轻松把日常画面变成漫画故事。
+            </p>
+            <div class="actions flex items-center">
+              <a href="#download" data-open="download" class="btn primary">
+                <Ink type="apple" />
+                下载 Mac 版
+              </a>
+              <a href="#play" class="btn">
+                <Ink type="message" />
+                在线体验
+              </a>
+            </div>
+            <div class="specs">
+              v{release.version} <i /> macOS 15+ <i /> Apple Silicon 和 Intel
+            </div>
+          </div>
+          <div class="composition" aria-label="Ckrey 导出作品">
+            <div class="halftone"></div>
+            {works.map((work, i) => (
+              <a
+                href={work.full}
+                class="print"
+                data-open={String(i)}
+                aria-label={'查看完整作品《' + work.name + '》'}
+              >
+                <img
+                  src={work.cover}
+                  width={work.width}
+                  height={work.height}
+                  alt={work.name}
+                  fetchpriority="high"
+                />
+              </a>
+            ))}
+            <Ink type="star" class="spark s1" />
+            <Ink type="star" class="spark s2" />
+            <Ink type="star" class="spark s3" />
+            <Ink type="star" class="spark s4" />
+            <Ink type="rays" class="panel-rays" />
+            <svg class="pop" viewBox="0 0 148 112" fill="none" aria-hidden="true">
+              <path
+                d="M72 7C33 7 5 23 5 50c0 21 18 36 43 41l-8 18 33-15c40 0 70-17 70-44C143 25 114 7 72 7Z"
+                transform="translate(2 2)"
+                fill="#161516"
+              />
+              <path
+                d="M71 4C32 4 3 20 3 47c0 21 18 36 43 41l-8 18 33-15c40 0 70-17 70-44C141 22 112 4 71 4Z"
+                stroke="#161516"
+                stroke-width="4"
+                fill="white"
+                stroke-linejoin="round"
+              />
+              {[48, 72, 96].map((cx) => (
+                <circle cx={cx} cy="48" r="7" fill="#161516" />
+              ))}
+            </svg>
+          </div>
+        </div>
+      </section>
+      <section class="play zone" id="play">
+        <a class="scroll-cue" aria-label="向下探索在线气泡体验" href="#play">
+          <Ink type="arrow" />
+        </a>
+        <div class="play-pin">
+          <div class="wrap">
+            <h2>
+              <span>
+                <Ink type="star" class="left-star" />
+                在线气泡体验
+                <Ink type="star" class="right-star" />
+              </span>
+            </h2>
+            <div class="play-caption">
+              <ol class="steps" aria-label="绘制过程">
+                {['原画', '勾线', '填色', '写对白'].map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+              <p class="sub">双击画面添加气泡，拖动气泡和尾巴，写下你的台词。</p>
+            </div>
+            <div class="drawing-desk">
+              <InkScene work={works[0]} />
+              <div class="editor-reveal">
+                <Playground client:visible works={works} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="features" class="zone">
+        <div class="wrap">
+          <h2>
+            <span>
+              从一句对白，到一整篇漫画
+              <Ink type="rays" class="heading-rays" />
+            </span>
+          </h2>
+          <div class="feature-reveal">
+            <Showcase client:load shots={shots} />
+          </div>
+          <div class="distribution" id="platforms">
+            <div class="export-copy">
+              <div class="sticker">
+                <Ink type="download" />
+                Mac 版 · 多平台导出
+              </div>
+              <h3>
+                排好顺序，
+                <br />
+                导入<em>抖音和快手</em>。
+              </h3>
+              <p>
+                按
+                ⌘E，在「其他平台」勾选抖音、快手或两者。选择「全部页」后，拖动缩略图调整本次导出的图片顺序，原工程页序不变。
+              </p>
+              <p class="order-tip">
+                在这里试试拖动或点箭头排序。网页仅预览，桌面版通过 Chrome
+                扩展导入图文编辑页，发布由你确认。
+              </p>
+            </div>
+            <div class="order-reveal">
+              <ExportOrder client:visible works={works} />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="faq" class="zone">
+        <div class="wrap">
+          <h2>
+            <span>
+              常见问题
+              <Ink type="star" class="right-star" />
+            </span>
+          </h2>
+          <div class="questions">
+            {questions.map(([title, desc]) => (
+              <details>
+                <summary>
+                  {title}
+                  <Ink type="plus" />
+                </summary>
+                <p>{desc}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section id="download" class="zone text-center">
+        <h2>
+          <span>
+            下一格，交给你。
+            <Ink type="rays" class="heading-rays" />
+          </span>
+        </h2>
+        <p class="sub">Ckrey {release.version} 预览版 · macOS 15+ · Apple Silicon 和 Intel</p>
+        <a class="btn" href={release.url} data-open="download" download>
+          <Ink type="apple" />
+          下载 Mac 版
+        </a>
+      </section>
+    </main>
+    <footer class="wrap flex items-center justify-between">
+      <a class="brand" href="#home">
+        <img src="/mark.svg" alt="" width="36" height="34" />
+        Ckrey
+      </a>
+      <div class="flex items-center gap-5">
+        <a href="/docs/">使用文档</a>
+        <button data-open="privacy">隐私说明</button>
+        <button data-open="about">版本信息</button>
+        <a href="#home">回到顶部 ↑</a>
+      </div>
+    </footer>
+    <Viewer client:load works={works} />
+    <script>
+      import '../lib/page'
+    </script>
+  </body>
+</html>

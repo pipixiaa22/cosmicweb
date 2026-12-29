@@ -1,0 +1,230 @@
+---
+import { Image } from 'astro:assets'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Link2,
+  Lightbulb,
+  Menu,
+  Search,
+  X,
+  ZoomIn,
+} from 'lucide-react'
+import '@fontsource-variable/outfit'
+import '../../styles/site.css'
+import '../../styles/docs.css'
+import SiteHeader from '../../components/SiteHeader.astro'
+import Viewer from '../../components/Viewer'
+import Ink from '../../components/Ink.astro'
+import GuideText from '../../components/GuideText.astro'
+import { chapters, groups, docUrl } from '../../lib/guide'
+import { works } from '../../lib/works'
+import { release } from '../../lib/release'
+
+export function getStaticPaths() {
+  return chapters.map(({ slug }, index) => ({ params: { slug: slug || undefined }, props: { index } }))
+}
+interface Props {
+  index: number
+}
+const { index } = Astro.props
+const topic = chapters[index]
+const prev = chapters[index - 1]
+const next = chapters[index + 1]
+const { figure, table } = topic
+const keys = topic.slug === 'shortcuts'
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={topic.intro} />
+    <meta name="theme-color" content="#fffdf8" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <title>{topic.label} · 使用文档 | Ckrey</title>
+  </head>
+  <body class="guide">
+    <SiteHeader docs />
+    <div class="docs-shell wrap">
+      <div class="docs-menu">
+        <button class="docs-toggle" aria-expanded="false" aria-controls="docs-sidebar">
+          <Menu size={19} />
+          文档目录
+          <span>{topic.label}</span>
+          <ChevronDown size={17} />
+        </button>
+        <aside id="docs-sidebar" aria-label="使用文档">
+          <div class="docs-heading">
+            <BookOpen size={24} strokeWidth={2.25} />
+            使用文档 <small>v{release.version}</small>
+          </div>
+          <label class="docs-search">
+            <Search size={17} />
+            <input
+              aria-label="搜索文档"
+              placeholder="搜索文档"
+              type="search"
+              autocomplete="off"
+              id="docs-search"
+            />
+            <kbd>⌘ K</kbd>
+          </label>
+          <nav aria-label="教程模块" class="docs-modules">
+            {groups.map((group) => (
+              <section class="module-group">
+                <h2>{group}</h2>
+                {chapters
+                  .filter((item) => item.group === group)
+                  .map((item) => {
+                    const Icon = item.icon
+                    const terms = [
+                      item.label,
+                      item.group,
+                      item.intro,
+                      ...item.steps.flat(),
+                      ...(item.table?.flat() || []),
+                      item.tip,
+                    ]
+                      .join(' ')
+                      .replace(/[{}]/g, '')
+                    return (
+                      <a
+                        href={docUrl(item)}
+                        aria-current={item === topic ? 'page' : undefined}
+                        data-terms={terms}
+                      >
+                        <Icon size={18} strokeWidth={1.9} />
+                        {item.label}
+                        {item === topic && <ChevronRight size={16} strokeWidth={2.5} />}
+                      </a>
+                    )
+                  })}
+              </section>
+            ))}
+            <p id="no-matches" role="status" hidden>
+              没有找到相关章节。试试「气泡」或「导出」。
+            </p>
+          </nav>
+        </aside>
+      </div>
+      <main class="guide-content">
+        <article>
+          <div class="guide-trail">
+            <a href="/docs/">使用文档</a>
+            <ChevronRight size={15} />
+            <span>{topic.group}</span>
+            <button id="copy-topic" aria-label="复制本节链接" title="复制本节链接">
+              <Link2 size={16} />
+              <span aria-live="polite">复制链接</span>
+            </button>
+          </div>
+          <h1>
+            {topic.label}
+            <Ink type="rays" class="docs-rays" />
+          </h1>
+          <p class="guide-intro">{topic.intro}</p>
+          {table && (
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th>{keys ? '操作' : '格式'}</th>
+                  <th>{keys ? '默认快捷键' : '适用场景'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {table.map(([name, description]) => (
+                  <tr>
+                    <td>{name}</td>
+                    <td>
+                      <GuideText text={description} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {topic.steps.map(([title, body], i) => (
+            <section class="guide-step" id={'step-' + (i + 1)}>
+              <h2>
+                <span class="step-count">{i + 1}</span>
+                {title}
+              </h2>
+              <p>
+                <GuideText text={body} />
+              </p>
+              {figure && figure[0] === i + 1 && (
+                <figure>
+                  <a class="guide-shot" href={figure[1].src} aria-label="放大操作截图">
+                    <Image
+                      src={figure[1]}
+                      width={Math.min(figure[1].width, 1660)}
+                      format="webp"
+                      quality={91}
+                      alt={figure[2]}
+                      loading="eager"
+                    />
+                    <span>
+                      <ZoomIn size={18} />
+                    </span>
+                  </a>
+                  <figcaption>{figure[2]}</figcaption>
+                </figure>
+              )}
+            </section>
+          ))}
+          {topic.tip && (
+            <div class="guide-tip">
+              <Lightbulb size={21} />
+              <p>
+                <GuideText text={topic.tip} />
+              </p>
+            </div>
+          )}
+          {topic.action && (
+            <a class="doc-action" href={topic.action[1]}>
+              {topic.action[0]}
+              <ArrowRight size={17} />
+            </a>
+          )}
+        </article>
+        <nav class="docs-pagination" aria-label="章节翻页">
+          {prev && (
+            <a href={docUrl(prev)} rel="prev">
+              <ArrowLeft size={18} />
+              <span>
+                <small>上一节</small>
+                {prev.label}
+              </span>
+            </a>
+          )}
+          {next && (
+            <a href={docUrl(next)} rel="next">
+              <span>
+                <small>下一节</small>
+                {next.label}
+              </span>
+              <ArrowRight size={18} />
+            </a>
+          )}
+        </nav>
+      </main>
+    </div>
+    {figure && (
+      <dialog id="large-shot" aria-label="操作截图">
+        <button class="dismiss" aria-label="关闭截图" autofocus>
+          <X size={21} />
+        </button>
+        <img alt={figure[2]} width={figure[1].width} height={figure[1].height} />
+      </dialog>
+    )}
+    <Viewer client:load works={works} />
+    <script>
+      import '../../lib/docs'
+    </script>
+  </body>
+</html>

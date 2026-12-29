@@ -1,0 +1,69 @@
+---
+import Ink from './Ink.astro'
+import { works } from '../lib/works'
+interface Props {
+  docs?: boolean
+}
+const { docs = false } = Astro.props
+const home = docs ? '/' : ''
+const nav = [
+  ['home', '首页'],
+  ['play', '在线体验'],
+  ['features', '产品功能'],
+  ['platforms', '多平台导出'],
+  ['works', '作品展示'],
+  ['faq', '常见问题'],
+  ['docs', '使用文档'],
+]
+---
+
+<header class="site-head">
+  <div class="wrap flex items-center justify-between">
+    <a class="brand" href={home + '#home'} aria-label="Ckrey 首页">
+      <img src="/mark.svg" width="46" height="43" alt="" />
+      Ckrey
+    </a>
+    <nav id="nav" aria-label="主导航">
+      {nav.map(([id, label]) => (
+        <a
+          href={id === 'docs' ? '/docs/' : id === 'works' ? works[0].full : home + '#' + id}
+          data-open={id === 'works' ? '0' : undefined}
+          aria-current={
+            docs ? (id === 'docs' ? 'page' : undefined) : id === 'home' ? 'location' : undefined
+          }
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+    <div class="flex items-center gap-4">
+      <a href={home + '#download'} data-open="download" class="nav-download">
+        <Ink type="download" />
+        下载 Ckrey
+      </a>
+      <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="导航菜单">
+        <Ink type="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLButtonElement>('.menu')!
+  const nav = document.querySelector('#nav')!
+  function collapse() {
+    menu.setAttribute('aria-expanded', 'false')
+    nav.classList.remove('open')
+  }
+  document.addEventListener('click', (event) => {
+    if (menu.contains(event.target as Node)) {
+      menu.setAttribute('aria-expanded', String(nav.classList.toggle('open')))
+    } else collapse()
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      collapse()
+      menu.focus()
+    }
+  })
+</script>

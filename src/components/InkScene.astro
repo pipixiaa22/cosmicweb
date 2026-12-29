@@ -1,0 +1,101 @@
+---
+import type { Work } from './Viewer'
+import { first, measure, plane, sample, speechPath } from '../lib/comic'
+import Ink from './Ink.astro'
+import '../styles/scene.css'
+
+interface Props {
+  work: Work
+}
+const scene = sample(Astro.props.work, 0)
+const { w, h, scale } = plane(scene)
+const bubble = first(scene).bubbles[0]
+const outline = speechPath(bubble)
+const { rx, ry, size, lines, gap } = measure(bubble)
+const tipY = bubble.tail.y - bubble.y
+// A continuous zigzag paints the white interior, clipped by the ink contour.
+const paint = Array.from({ length: 15 }, (_, i) => {
+  const y = -ry + i * ((2 * ry) / 14)
+  const width = rx * Math.sqrt(1 - (y / ry) ** 2) + 32
+  return [i % 2 ? -width : width, y - 13, i % 2 ? width : -width, y + 13].join(' ')
+}).join(' L ')
+---
+
+<div class="drawing" aria-label="滚动画出漫画对白" hidden>
+  <div class="paper">
+    <svg class="draft" viewBox={'0 0 ' + w + ' ' + h} aria-hidden="true">
+      <image
+        href={scene.preview}
+        width={w}
+        height={scene.height * scale}
+        y={-scene.top * scale}
+        preserveAspectRatio="none"
+      />
+      <g transform={'translate(' + bubble.x + ' ' + bubble.y + ')'}>
+        <defs>
+          <clipPath id="inside-bubble">
+            <path d={outline} />
+          </clipPath>
+        </defs>
+        <g
+          clip-path="url(#inside-bubble)"
+          fill="none"
+          stroke="white"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path
+            class="paint"
+            d={'M ' + paint + ' L -47 ' + (ry - 9) + ' L ' + (bubble.tail.x - bubble.x) + ' ' + tipY}
+            stroke-width="72"
+          />
+        </g>
+        <path
+          class="contour"
+          d={outline}
+          stroke="#16141c"
+          stroke-width="3.6"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          fill="none"
+        />
+        <text
+          text-anchor="middle"
+          font-size={size}
+          font-weight="700"
+          fill="#17151c"
+          font-family="PingFang SC, Microsoft YaHei, sans-serif"
+        >
+          {lines.map((line, i) => (
+            <tspan x="0" y={(i - (lines.length - 1) / 2) * gap + size * 0.35}>
+              {Array.from(line).map((char) => (
+                <tspan class="letter">{char}</tspan>
+              ))}
+            </tspan>
+          ))}
+        </text>
+        <g class="pencil">
+          <g transform="rotate(31)" stroke="#18151f" stroke-width="3.2" stroke-linejoin="round">
+            <path d="M0 0 -11 -27V-107Q-11-115 -4-115H4Q11-115 11-107V-27Z" fill="#ffe8b6" />
+            <path d="M0 0 -4-10H4Z" fill="#18151f" />
+            <path d="M-11-27V-102H11V-27L5-31 0-27 -5-31Z" fill="#ffd74d" />
+            <path d="M5-31V-96" stroke="#ae690e" stroke-width="2" />
+            <path d="M-5-36V-94" stroke="white" stroke-width="2.5" />
+            <path d="M-11-102V-107Q-11-115-4-115H4Q11-115 11-107V-102Z" fill="#b490ff" />
+            <path d="M-11-102H11V-93H-11Z" fill="#f9f5ff" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="drawing-controls">
+    <span class="wheel-tip">
+      <Ink type="arrow" />
+      向下滚动
+    </span>
+    <button type="button" class="skip">
+      直接编辑
+      <Ink type="arrow" />
+    </button>
+  </div>
+</div>

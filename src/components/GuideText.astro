@@ -1,0 +1,18 @@
+---
+interface Props {
+  text: string
+}
+const { text } = Astro.props
+---
+
+{text
+  .split(/(\{[^}]+\}|「[^」]+」)/g)
+  .map((part) =>
+    part.startsWith('{') ? (
+      <kbd>{part.slice(1, -1)}</kbd>
+    ) : part.startsWith('「') ? (
+      <strong>{part}</strong>
+    ) : (
+      part
+    ),
+  )}
