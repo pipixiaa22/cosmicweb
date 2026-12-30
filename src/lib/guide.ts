@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro'
 import {
+  Clapperboard,
   Rocket,
   Globe,
   FolderOpen,
@@ -17,6 +18,7 @@ import {
   LayoutGrid,
   type LucideIcon,
 } from 'lucide-react'
+import film from '../assets/guide/film.png'
 import editor from '../assets/publication-edit.png'
 import online from '../assets/guide/online.png'
 import library from '../assets/guide/folders.png'
@@ -63,8 +65,37 @@ export const chapters: Chapter[] = [
       ],
     ],
     figure: [2, editor, '选中气泡后，拖动蓝色方块调整大小，拖动橙色圆点改变尾巴方向。'],
-    tip: '第一次安装？打开下载的 DMG，把「漫格」拖到「应用程序」。这是 Ckrey 1.3 在 Mac 上显示的名称。也可以把安装包里的「三页漫画示例.sbe」拖到首页练习。',
+    tip: '第一次安装？打开下载的 DMG，把「漫格」拖到「应用程序」。这是 Ckrey 1.5 在 Mac 上显示的名称。也可以把安装包里的「三页漫画示例.sbe」拖到首页练习。',
     action: ['先在网页试一试', '/#play'],
+  },
+  {
+    slug: 'film',
+    label: '漫画转视频',
+    group: '开始使用',
+    icon: Clapperboard,
+    intro:
+      '把多页漫画剪成一条有对白、有转场的 MP4。可先将示例工程「望潮岬 · 视频工作台.sbe」拖到项目库，点「做视频」和「预览全片」。',
+    steps: [
+      [
+        '选取漫画页',
+        '在 Mac 1.5 中打开项目，点击工具栏「做视频」。从左上角选择页面，拖动镜头卡片调整顺序，不会改变漫画原稿。',
+      ],
+      [
+        '安排对白出场',
+        '点「按顺序点选」，按说话顺序依次点气泡编号，再点「完成」。双联气泡可分别安排发言。已合成在底图里的文字会始终可见，想逐字显示请使用可编辑气泡。',
+      ],
+      [
+        '为角色配音',
+        '在「角色与音色」里分配角色。把本地录音拖到气泡或对白行，也可连接自己的 ElevenLabs 账号生成配音。选择「校准」，播放时按 {M} 标记字词时间，在波形上拖动标记微调。',
+      ],
+      [
+        '预览并导出',
+        '在「时间线」里调整镜头长度、句前停顿和配乐。点「预览全片」，确认后按 {⌘E} 导出 MP4。默认竖屏 1080 × 1920、30 fps，横屏和竖屏都可选 4K。',
+      ],
+    ],
+    figure: [2, film, '左侧预览漫画，右侧调整对白和配音，底部时间线控制镜头与声音。'],
+    tip: '本地录音、手动同步和导出可离线完成。云端配音和在线对齐会把确认的文本或音频发给服务商，可能产生费用。',
+    action: ['观看《望潮岬》无声样片', '/#film'],
   },
   {
     slug: 'online',

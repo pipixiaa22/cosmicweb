@@ -752,3 +752,69 @@ footer a:hover {
     transition: none !important;
   }
 }
+.github {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 36px;
+}
+.github:hover {
+  color: var(--violet);
+}
+.film-link {
+  transition:
+    rotate 0.2s,
+    translate 0.2s;
+}
+.film-link:hover {
+  translate: 0 -2px;
+  rotate: 3deg;
+}
+.film-link svg:first-child {
+  width: 0.88em;
+  height: 0.88em;
+}
+.film-link svg:last-child {
+  rotate: 42deg;
+}
+@media (max-width: 480px) {
+  .head-links {
+    gap: 8px;
+  }
+  .github svg {
+    width: 21px;
+  }
+}
+@media (max-width: 355px) {
+  .site-head .brand {
+    font-size: 22px;
+  }
+  .site-head .brand img {
+    width: 28px;
+  }
+  .head-links {
+    gap: 5px;
+  }
+  .nav-download {
+    padding-inline: 8px;
+  }
+}
+
+@media (min-width: 871px) and (max-width: 1170px) {
+  .site-head nav a:first-child {
+    display: none;
+  }
+  .site-head .wrap {
+    width: 94%;
+  }
+  .site-head nav {
+    gap: 14px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 870px) {
+  .site-head nav.open {
+    max-height: calc(100dvh - var(--header));
+    overflow: auto;
+  }
+}

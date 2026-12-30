@@ -17,7 +17,7 @@ test('site navigation leads to illustrated instructions with zoom, copy and chap
   await page.keyboard.press('Escape')
   await expect(page.locator('#large-shot')).toBeHidden()
   await page.locator('.docs-pagination a[rel=next]').click()
-  await expect(page).toHaveURL(/\/docs\/online\/$/)
+  await expect(page).toHaveURL(/\/docs\/film\/$/)
   await page.locator('#copy-topic').click()
   await expect(page.locator('#copy-topic')).toHaveText('已复制')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toEqual(page.url())
@@ -33,7 +33,7 @@ test('all modules have usable direct links, navigation and instructions', async 
     .evaluateAll((items) =>
       items.map((a) => ({ href: a.getAttribute('href')!, label: a.textContent!.trim() })),
     )
-  expect(chapters).toHaveLength(15)
+  expect(chapters).toHaveLength(16)
   for (const [i, chapter] of chapters.entries()) {
     const r = await page.goto(chapter.href)
     expect(r?.status()).toBe(200)
@@ -58,7 +58,7 @@ test('search matches the body, clears on Escape and opens the first result on En
   await input.fill('ABCXYZ空结果')
   await expect(page.locator('#no-matches')).toBeVisible()
   await input.press('Escape')
-  await expect(page.locator('.docs-modules a:visible')).toHaveCount(15)
+  await expect(page.locator('.docs-modules a:visible')).toHaveCount(16)
   await input.fill('白平衡')
   await expect(page.locator('.docs-modules a:visible')).toHaveText('调色与特效')
   await input.press('Enter')

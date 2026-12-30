@@ -29,7 +29,7 @@ test('gallery, FAQ and application download', async ({ page: p }) => {
   const download = p.waitForEvent('download')
   await dialog.getByText('下载安装包').click()
   const file = await download
-  expect(file.suggestedFilename()).toBe('ckrey-mac-1.3.dmg')
+  expect(file.suggestedFilename()).toBe('ckrey-mac-1.5.dmg')
   const digest = async (path: string) =>
     createHash('sha256')
       .update(await readFile(path))
@@ -44,10 +44,10 @@ test('product feature tabs and video', async ({ page: p }) => {
   await expect(p.getByAltText('漫画分格操作界面')).toBeVisible()
   await byName(p, '观看操作演示').click()
   await expect
-    .poll(() => p.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime))
+    .poll(() => p.locator('[role=dialog] video').evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0)
   await p.keyboard.press('Escape')
-  await expect(p.locator('video')).toHaveCount(0)
+  await expect(p.locator('[role=dialog] video')).toHaveCount(0)
 })
 test('bubble editing, dragging, comparison and clean PNG', async ({ page: p }, info) => {
   await ready(p)
@@ -204,7 +204,8 @@ test('centered hero, reversible pencil line, paint and individual letters', asyn
   expect(await letters()).toBe('')
   await scrollTo(0.22)
   await expect.poll(traced).toBeCloseTo(0.5, 2)
-  expect(await top()).toBeCloseTo(initialTop, 0)
+  expect(range).toBeLessThan(0.5 * p.viewportSize()!.height)
+  expect(await top()).toBeLessThan(initialTop - 4)
   await expect(p.locator('.pencil')).toBeVisible()
   await expect(p.locator('.paint')).toBeHidden()
   await scrollTo(0.485)
@@ -289,4 +290,19 @@ test('preview platform selection, drag, reset and arrow reordering', async ({ pa
   await expect(preview).toContainText('黛尔的拥抱 → 走廊里的告白')
   await byName(p, '抖音').click()
   await expect(preview).toContainText('抖音、快手')
+})
+test('comic to video sample, tutorial and GitHub', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await expect(page.locator('header .github')).toHaveAttribute(
+    'href',
+    'https://github.com/pipixiaa22/ckreyApp',
+  )
+  await page.locator('.film-link').click()
+  await expect
+    .poll(() => page.locator('#film video').evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0)
+  await page.getByText('查看成片教程').click()
+  await expect(page).toHaveURL(/\/docs\/film\/$/)
+  await expect(page.locator('article')).toContainText('角色与音色')
 })

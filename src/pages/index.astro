@@ -1,5 +1,6 @@
 ---
-import { release } from '../lib/release'
+import Film from '../components/Film.astro'
+import { release, github } from '../lib/release'
 import { getImage } from 'astro:assets'
 import '@fontsource-variable/outfit'
 import '../styles/site.css'
@@ -21,6 +22,10 @@ const shots = await Promise.all(
   ),
 )
 const questions = [
+  [
+    '怎么把多页漫画做成视频？',
+    '在 Mac 1.5 中打开项目，点「做视频」。选好页面和对白顺序，导入录音或使用云端配音，调整时间线后预览全片并导出 MP4。只有可编辑的气泡和文字才能独立出场，已合成在图片里的对白会一直显示。',
+  ],
   [
     '在线体验和 Mac 版有什么区别？',
     '在网页里可以添加对白、调整气泡和保存 PNG。Mac 版还支持 20 种样式、多页漫画、图片和视频图层、拼图、批量导出和项目历史，还能把图片按自定义顺序导入抖音、快手。',
@@ -59,7 +64,7 @@ const questions = [
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Ckrey 漫画气泡编辑器。为图片添加对白气泡、人物信息框和漫画分格。在线体验并保存作品，或下载 macOS 版。"
+      content="Ckrey 漫画编辑与配音成片。把多页漫画配音、剪辑成 MP4。为图片添加对白气泡、人物信息框和漫画分格。在线体验并保存作品，或下载 macOS 版。"
     />
     <meta name="theme-color" content="#fffdf8" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
@@ -72,10 +77,11 @@ const questions = [
       <section class="hero" id="home">
         <div class="wrap hero-layout">
           <div class="intro">
-            <div class="sticker">
-              <Ink type="pen" />
-              漫画气泡编辑器
-            </div>
+            <a class="sticker film-link" href="#film">
+              <Ink type="play" />
+              漫画转视频 · 观看样片
+              <Ink type="arrow" />
+            </a>
             <h1>
               <span>
                 让画面，
@@ -90,9 +96,9 @@ const questions = [
               </span>
             </h1>
             <p>
-              用 Ckrey 给图片添加对白气泡、分镜和特效，
+              用 Ckrey 给图片加上分镜和对白，
               <br class="desktop" />
-              轻松把日常画面变成漫画故事。
+              再为角色配音，把整篇漫画做成视频。
             </p>
             <div class="actions flex items-center">
               <a href="#download" data-open="download" class="btn primary">
@@ -181,6 +187,7 @@ const questions = [
           </div>
         </div>
       </section>
+      <Film />
       <section id="features" class="zone">
         <div class="wrap">
           <h2>
@@ -259,6 +266,9 @@ const questions = [
         Ckrey
       </a>
       <div class="flex items-center gap-5">
+        <a href={github} target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
         <a href="/docs/">使用文档</a>
         <button data-open="privacy">隐私说明</button>
         <button data-open="about">版本信息</button>

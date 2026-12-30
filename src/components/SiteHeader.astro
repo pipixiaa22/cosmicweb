@@ -1,4 +1,5 @@
 ---
+import { github } from '../lib/release'
 import Ink from './Ink.astro'
 import { works } from '../lib/works'
 interface Props {
@@ -9,6 +10,7 @@ const home = docs ? '/' : ''
 const nav = [
   ['home', '首页'],
   ['play', '在线体验'],
+  ['film', '漫画转视频'],
   ['features', '产品功能'],
   ['platforms', '多平台导出'],
   ['works', '作品展示'],
@@ -36,7 +38,19 @@ const nav = [
         </a>
       ))}
     </nav>
-    <div class="flex items-center gap-4">
+    <div class="head-links flex items-center gap-4">
+      <a
+        class="github"
+        href={github}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="GitHub · ckreyApp"
+        aria-label="GitHub · ckreyApp"
+      >
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .6a11.65 11.65 0 0 0-3.69 22.7c.58.1.8-.25.8-.56v-2.18c-3.25.7-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.6-.3-5.33-1.3-5.33-5.78 0-1.28.46-2.32 1.2-3.14-.12-.3-.52-1.49.12-3.1 0 0 .99-.32 3.21 1.19a11.1 11.1 0 0 1 5.86 0c2.23-1.51 3.2-1.19 3.2-1.19.65 1.61.25 2.8.13 3.1.75.82 1.2 1.86 1.2 3.14 0 4.49-2.74 5.48-5.34 5.77.42.36.79 1.07.79 2.17v3.2c0 .31.21.67.81.56A11.65 11.65 0 0 0 12 .6Z" />
+        </svg>
+      </a>
       <a href={home + '#download'} data-open="download" class="nav-download">
         <Ink type="download" />
         下载 Ckrey

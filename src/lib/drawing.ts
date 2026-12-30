@@ -18,6 +18,13 @@ export function drawingSequence() {
   const contour = find<SVGPathElement>('.contour')
   const paint = find<SVGPathElement>('.paint')
   const pencil = find<SVGGElement>('.pencil')
+  const ink = find<SVGGElement>('.draft > g')
+  const center = ink.transform.baseVal.getItem(0).matrix
+  ink.style.transformOrigin = center.e + 'px ' + center.f + 'px'
+  const labels = Array.from(steps.children)
+  const pulse = (t: number) => Math.sin(t * Math.PI * 2) * Math.sin(Math.PI * t) * (1 - t)
+  let lastStep = -1,
+    lastCount = -1
   const letters = Array.from(section.querySelectorAll<SVGTSpanElement>('.letter'))
   const skip = find<HTMLButtonElement>('.skip')
   section.dataset.animated = ''
@@ -35,7 +42,10 @@ export function drawingSequence() {
 
   function align() {
     const origin = drawing.getBoundingClientRect()
+    const transform = editor.style.transform
+    editor.style.transform = ''
     const target = find('.sheet').getBoundingClientRect()
+    editor.style.transform = transform
     tx = target.left - origin.left - paper.offsetLeft
     ty = target.top - origin.top - paper.offsetTop
     scale = target.width / paper.offsetWidth
@@ -55,26 +65,39 @@ export function drawingSequence() {
     const dock = ease(stage(0.87, 0.995))
     const editing = p >= 0.999
     const step = stroke === 0 ? 0 : stroke < 1 ? 1 : white < 1 ? 2 : 3
-    Array.from(steps.children).forEach((label, i) => {
-      if (i === step) label.setAttribute('aria-current', 'step')
-      else label.removeAttribute('aria-current')
-    })
+    if (step !== lastStep)
+      labels.forEach((label, i) => {
+        if (i === step) label.setAttribute('aria-current', 'step')
+        else label.removeAttribute('aria-current')
+      })
+    lastStep = step
     contour.style.strokeDashoffset = String((1 - stroke) * outlineLength)
     paint.style.strokeDashoffset = String((1 - white) * fillLength)
     contour.style.visibility = stroke === 0 ? 'hidden' : ''
     contour.style.fill = white === 1 ? 'white' : 'none'
     paint.style.visibility = white === 0 ? 'hidden' : ''
-    const pt = contour.getPointAtLength(stroke * outlineLength)
-    pencil.setAttribute('transform', 'translate(' + pt.x + ' ' + pt.y + ') scale(.78)')
+    if (stroke > 0 && stroke < 1) {
+      const pt = contour.getPointAtLength(stroke * outlineLength)
+      pencil.setAttribute('transform', 'translate(' + pt.x + ' ' + pt.y + ') scale(.78)')
+    }
     pencil.style.visibility = stroke > 0 && stroke < 1 ? 'visible' : 'hidden'
-    letters.forEach((glyph, i) => (glyph.style.visibility = i < count ? '' : 'hidden'))
+    if (count !== lastCount)
+      letters.forEach((glyph, i) => (glyph.style.visibility = i < count ? '' : 'hidden'))
 
-    wrap.style.transform = editing ? '' : 'translateY(' + offset * (1 - dock) + 'px)'
+    lastCount = count
+    // Follow the wheel even during the short sticky interval.
+    const bounce = pulse(stage(0.395, 0.61)) * 0.126 + pulse(stage(0.71, 0.89)) * 0.085
+    ink.style.scale = 1 - bounce * 0.48 + ' ' + (1 + bounce)
+    const travel = Math.min(48, innerHeight * 0.05)
+    wrap.style.transform = editing
+      ? ''
+      : 'translateY(' + (offset * (1 - dock) + travel * (0.55 - p) * (1 - dock)) + 'px)'
     paper.style.transform =
       'translate(' + tx * dock + 'px,' + ty * dock + 'px) scale(' + (1 + (scale - 1) * dock) + ')'
     paper.style.setProperty('--edge', String(1 - dock))
     drawing.style.visibility = editing ? 'hidden' : 'visible'
     editor.style.visibility = dock > 0.6 ? 'visible' : 'hidden'
+    editor.style.transform = editing ? '' : 'scale(' + (1 + 0.068 * pulse(stage(0.91, 1))) + ')'
     editor.style.clipPath =
       dock < 1 ? 'inset(' + (1 - dock) * 74 + '% ' + (1 - dock) * 111 + '% round 18px)' : ''
     editor.inert = !editing
@@ -90,7 +113,7 @@ export function drawingSequence() {
     onUpdate: () => render(progress.value),
     scrollTrigger: {
       trigger: section,
-      scrub: 0.16,
+      scrub: 0.12,
       start: () => 'top ' + header.offsetHeight + 'px',
       end: () => '+=' + (section.clientHeight - pin.offsetHeight),
       onRefresh: () => {

@@ -1,0 +1,211 @@
+---
+import { Clapperboard, AudioLines, ListOrdered, MonitorPlay, ArrowRight } from 'lucide-react'
+import Ink from './Ink.astro'
+const beats = [
+  [
+    ListOrdered,
+    '编排镜头与对白',
+    '选好漫画页，按角色发言顺序点选气泡。镜头可以重排，原稿页序保持不变。',
+  ],
+  [
+    AudioLines,
+    '让文字跟着声音出现',
+    '拖入自己的录音，或连接 ElevenLabs 给角色配音。在波形上标记停顿，逐字校准。',
+  ],
+  [
+    MonitorPlay,
+    '预览全片，导出 MP4',
+    '调整每页停留时间和转场，配上音乐。支持横屏、竖屏，最高可导出 4K。',
+  ],
+] as const
+---
+
+<section id="film" class="zone">
+  <div class="wrap film-layout">
+    <div class="film-copy">
+      <div class="sticker">
+        <Clapperboard size={18} />
+        Mac 1.5 · 漫画转视频
+      </div>
+      <h2>
+        让漫画，
+        <b>
+          动起来
+          <Ink type="underline" />
+        </b>
+        。
+      </h2>
+      <ul>
+        {beats.map(([Icon, title, copy]) => (
+          <li>
+            <Icon size={24} />
+            <div>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <a class="btn primary" href="/docs/film/">
+        查看成片教程 <ArrowRight />
+      </a>
+    </div>
+    <figure>
+      <video
+        src="/film.mp4"
+        controls
+        muted
+        playsinline
+        loop
+        preload="none"
+        poster="/film.jpg"
+        aria-label="望潮岬，漫画转视频无声样片"
+      ></video>
+      <figcaption>《望潮岬》 · 14 秒无声样片</figcaption>
+    </figure>
+  </div>
+</section>
+<script>
+  const film = document.querySelector<HTMLVideoElement>('#film video')!
+  let started = false
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.intersectionRatio < 0.12) {
+        film.pause()
+        return
+      }
+      if (
+        !started &&
+        entry.intersectionRatio >= 0.55 &&
+        !matchMedia('(prefers-reduced-motion:reduce)').matches
+      ) {
+        started = true
+        film.play().catch(() => {})
+      }
+    },
+    { threshold: [0.12, 0.55] },
+  )
+  observer.observe(film)
+</script>
+<style>
+  #film {
+    background: #fff9e9;
+  }
+  .film-layout {
+    display: grid;
+    grid-template-columns: 46% 48%;
+    gap: 6%;
+    align-items: center;
+    max-width: 1080px;
+  }
+  .film-copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sticker {
+    background: var(--yellow);
+    font-size: 15px;
+  }
+  h2 {
+    text-align: left;
+    transform: skew(-5deg);
+    margin: 26px 0 34px;
+    font-family: inherit;
+    font-weight: 900;
+    -webkit-text-stroke: 0.02em;
+  }
+  h2 b {
+    position: relative;
+    font-weight: inherit;
+  }
+  h2 b :global(svg) {
+    width: 108%;
+    height: 0.49em;
+    top: auto;
+    bottom: -0.09em;
+    left: -5%;
+    position: absolute;
+    color: var(--lilac);
+    z-index: -1;
+  }
+  ul {
+    display: grid;
+    gap: 22px;
+    margin-bottom: 32px;
+  }
+  li {
+    display: flex;
+    gap: 15px;
+  }
+  li :global(svg) {
+    flex: none;
+    color: #7343d9;
+    margin-top: 3px;
+  }
+  h3 {
+    font-size: 20px;
+    font-weight: 750;
+  }
+  p {
+    font-size: 16px;
+    color: #56515c;
+    line-height: 1.75;
+    margin-top: 3px;
+  }
+  .btn {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  figure {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(94%, 422px);
+    justify-self: center;
+  }
+  video {
+    width: 100%;
+    aspect-ratio: 3/4;
+    border-radius: 18px;
+    border: 3px solid var(--ink);
+    box-shadow: 6px 6px var(--ink);
+    background: #201c30;
+  }
+  figcaption {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #5f5b63;
+  }
+  @media (max-width: 760px) {
+    .film-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .film-copy {
+      display: contents;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(29px, 8vw, 38px);
+    }
+    figure {
+      order: 1;
+      width: min(80%, 340px);
+    }
+    ul {
+      order: 2;
+      margin: 0;
+      gap: 16px;
+    }
+    .btn {
+      order: 3;
+    }
+    h3 {
+      font-size: 18px;
+    }
+    p {
+      font-size: 15px;
+    }
+  }
+</style>

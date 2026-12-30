@@ -17,6 +17,14 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     .from('#play h2', { scale: 0.6, y: 50, rotation: -4, duration: 0.7, ease: 'back.out(1.9)' }, 0)
     .from('.play-caption', { y: 24, scale: 0.74, duration: 0.55, ease: 'back.out(1.8)' }, 0.25)
 
+  timeline('#film', 47)
+    .from('#film figure', { y: 45, scale: 0.9, rotation: -3, ease: 'back.out(1.8)', duration: 0.7 })
+    .from(
+      '#film .film-copy li',
+      { y: 26, scale: 0.88, stagger: 0.08, ease: 'back.out(2)', duration: 0.52 },
+      0.1,
+    )
+
   timeline('#features', 56).from('#features h2', {
     y: 62,
     rotation: -4,

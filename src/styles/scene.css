@@ -65,7 +65,7 @@
 }
 .play[data-animated]::after {
   content: '';
-  height: clamp(850px, 135svh, 1500px);
+  height: clamp(290px, 42svh, 480px);
   display: block;
   pointer-events: none;
 }
@@ -146,7 +146,7 @@
 }
 @media (max-width: 840px) {
   .play[data-animated]::after {
-    height: clamp(650px, 95svh, 940px);
+    height: clamp(230px, 34svh, 340px);
   }
   .paper {
     width: min(94%, 660px, max(280px, calc((100svh - var(--header) - 280px) * 1.74)));
