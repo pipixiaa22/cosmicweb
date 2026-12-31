@@ -1,4 +1,5 @@
 ---
+import { Palette, TextCursorInput, ScrollText } from 'lucide-react'
 import Film from '../components/Film.astro'
 import { release, github } from '../lib/release'
 import { getImage } from 'astro:assets'
@@ -8,6 +9,7 @@ import Ink from '../components/Ink.astro'
 import InkScene from '../components/InkScene.astro'
 import Playground from '../components/Playground'
 import ExportOrder from '../components/ExportOrder'
+import ComicStyles from '../components/ComicStyles'
 import Showcase from '../components/Showcase'
 import Viewer from '../components/Viewer'
 import SiteHeader from '../components/SiteHeader.astro'
@@ -27,8 +29,20 @@ const questions = [
     '在 Mac 1.5 中打开项目，点「做视频」。选好页面和对白顺序，导入录音或使用云端配音，调整时间线后预览全片并导出 MP4。只有可编辑的气泡和文字才能独立出场，已合成在图片里的对白会一直显示。',
   ],
   [
+    '已经录好对白，能直接用吗？',
+    '可以。把 WAV、MP3 或 M4A 拖到对应气泡，或拖一组文件到角色卡。整段录音可以先分句，再按 M 标记显字时间。本地操作不需要 ElevenLabs 账号。',
+  ],
+  [
+    '能直接把漫画里的文字交给 ElevenLabs 配音吗？',
+    'Mac 1.5 可以在「角色与音色」中给已有的可编辑对白指定声音，再点「生成缺失配音」。集中导入多页台词、识别图片文字并逐句回填的「文本转语音」编辑器还在开发中。',
+  ],
+  [
+    '切换漫画风格会改变原图吗？',
+    '漫画构图改变分格大小和排列。页面主题改变纸张、边框等颜色，气泡配色改变填充、描边和字色。想改变图片本身的明暗或冷暖，选中图片后按 ⌘U 调色，原始素材会保留。',
+  ],
+  [
     '在线体验和 Mac 版有什么区别？',
-    '在网页里可以添加对白、调整气泡和保存 PNG。Mac 版还支持 20 种样式、多页漫画、图片和视频图层、拼图、批量导出和项目历史，还能把图片按自定义顺序导入抖音、快手。',
+    '在网页里可以添加对白、调整气泡和保存 PNG。Mac 版还支持 21 种气泡与文字样式、多格构图、页面调色板、多页漫画、图片和视频图层、拼图、批量导出和项目历史，还能把图片按自定义顺序导入抖音、快手。',
   ],
   [
     '我选择的图片会上传吗？',
@@ -44,11 +58,11 @@ const questions = [
   ],
   [
     '怎样把作品导入抖音和快手？',
-    '首次使用时，在 Chrome 加载 Mac 版随附的扩展，登录相应平台的创作者中心。按 ⌘E 打开「导出成品」，在「其他平台」选择抖音、快手或两者，选择当前页或全部页。导出后图片会进入对应账号的图文编辑页，由你核对顺序、配乐并确认发布。',
+    '首次使用时，在 Chrome 加载 Mac 版随附的扩展，登录相应平台的创作者中心。按 ⌘E 打开「导出成品」，在「其他平台」选择抖音、快手或两者，选择当前页、全部页或指定页面。导出后图片会进入对应账号的图文编辑页，由你核对顺序、配乐并确认发布。',
   ],
   [
     '自定义导出顺序会改变原工程吗？',
-    '不会。选择「全部页」后，点「自定义顺序」，拖动缩略图或用上下箭头排序，点「完成」。顺序只对本次选中的平台生效，工程和本地导出的页序保持不变。点「默认顺序」即可还原。',
+    '不会。选择「指定页面」，点「勾选与排序…」，拖动缩略图或用上下箭头排序。顺序只对本次输出生效。点「恢复工程顺序」可将已选页面按原稿排列。',
   ],
   [
     '如何一次导出多张图片？',
@@ -97,7 +111,7 @@ const questions = [
               </span>
             </h1>
             <p>
-              用 Ckrey 给图片加上分镜和对白，
+              用 Ckrey 给漫画分格、调色、写对白，
               <br class="desktop" />
               再为角色配音，把整篇漫画做成视频。
             </p>
@@ -197,9 +211,24 @@ const questions = [
               <Ink type="rays" class="heading-rays" />
             </span>
           </h2>
+          <div class="feature-links">
+            <a href="#styles">
+              <Palette size={18} />
+              漫画风格与调色板
+            </a>
+            <a href="/docs/dialogue/">
+              <TextCursorInput size={18} />
+              中文排版与对白导入
+            </a>
+            <a href="/docs/strip/">
+              <ScrollText size={18} />
+              选页与长图导出
+            </a>
+          </div>
           <div class="feature-reveal">
             <Showcase client:load shots={shots} />
           </div>
+          <ComicStyles client:visible works={works} />
           <div class="distribution" id="platforms">
             <div class="export-copy">
               <div class="sticker">
@@ -213,7 +242,7 @@ const questions = [
               </h3>
               <p>
                 按
-                ⌘E，在「其他平台」勾选抖音、快手或两者。选择「全部页」后，拖动缩略图调整本次导出的图片顺序，原工程页序不变。
+                ⌘E，在「其他平台」勾选抖音、快手或两者。选择「指定页面」，拖动缩略图调整输出顺序，原工程页序不变。
               </p>
               <p class="order-tip">
                 在这里试试拖动或点箭头排序。网页仅预览，桌面版通过 Chrome

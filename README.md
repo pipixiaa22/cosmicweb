@@ -32,6 +32,13 @@ npm test
 - `src/lib/docs.ts` 负责全文筛选、键盘操作、复制链接和手机目录。按 ⌘K 或 Ctrl+K 开始搜索，按回车打开首条结果，Esc 清除搜索。
 - 文档导航、章节页、搜索与移动端回归测试见 `tests/docs.spec.ts`。
 
+## 漫画风格和配音展示
+
+- 首页 `/#styles` 的 `ComicStyles.tsx` 使用两张现有作品的局部示意多格版式。页面与气泡色值取自桌面版。浏览器用 CSS 滤镜近似展示曝光、对比度和饱和度，不改变工程或原图。
+- `/#voices` 的三种工作流程由 `VoicePaths.astro` 展示，配套文档在 `src/lib/voiceGuides.ts`。网页只展示截图和步骤，不接收 API 密钥或请求合成。
+- 1.5 已有导入录音和 ElevenLabs 角色配音。多页文本转语音编辑器是开发版预览，标记在 `VoicePaths.astro` 与 `voiceGuides.ts` 的 preview 字段。正式发布时同步核对下载包、截图、FAQ 与测试。
+- 新功能的桌面和手机交互测试见 `tests/features.spec.ts`。
+
 ## 滚动与多平台导出预览
 
 - 首页下方各区的可逆滚动效果在 `src/lib/reveal.ts`，通过 GSAP ScrollTrigger 直接绑定滚动位置。开启系统的减少动态效果后，内容直接完整显示。回滚不会撤销用户对气泡的修改。

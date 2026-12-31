@@ -85,6 +85,7 @@ const keys = topic.slug === 'shortcuts'
                     const Icon = item.icon
                     const terms = [
                       item.label,
+                      item.preview ? '开发中' : '',
                       item.group,
                       item.intro,
                       ...item.steps.flat(),
@@ -98,6 +99,7 @@ const keys = topic.slug === 'shortcuts'
                         href={docUrl(item)}
                         aria-current={item === topic ? 'page' : undefined}
                         data-terms={terms}
+                        data-preview={item.preview ? '开发中' : undefined}
                       >
                         <Icon size={18} strokeWidth={1.9} />
                         {item.label}
@@ -128,6 +130,12 @@ const keys = topic.slug === 'shortcuts'
             {topic.label}
             <Ink type="rays" class="docs-rays" />
           </h1>
+          {topic.preview && (
+            <p class="guide-preview">
+              <strong>开发中</strong> 此功能尚未包含在 Mac {release.version} 中。
+              <a href="/docs/elevenlabs/">查看当前版本的配音步骤</a>
+            </p>
+          )}
           <p class="guide-intro">{topic.intro}</p>
           {table && (
             <table class="guide-table">

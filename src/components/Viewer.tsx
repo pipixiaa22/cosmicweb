@@ -131,8 +131,8 @@ export default function Viewer({ works }: { works: Work[] }) {
                 <strong>Ckrey {release.version} · Mac 预览版</strong>
               </p>
               <p>
-                可将多页漫画编排成视频，按角色配音并同步显字，最高支持 4K MP4。也可以批量导出
-                PNG、JPEG、WebP。也可以为本次导出自定义图片顺序，导入抖音、快手的图文编辑页。
+                用多格构图和调色板设计漫画，按选页顺序导出图集或长图。把录音拖到气泡上，或用 ElevenLabs
+                为角色配音，再把整篇漫画导出为最高 4K 的 MP4。
               </p>
               <p>
                 桌面应用名为「漫格」，基于{' '}

@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test'
+
+test('漫画构图、页面调色板和气泡配色可以分别调整', async ({ page }) => {
+  await page.goto('/#styles', { waitUntil: 'networkidle' })
+  const section = page.locator('#styles')
+  for (const count of [6, 7, 8, 4]) {
+    await section
+      .locator('.layouts button')
+      .filter({ hasText: count + ' 格' })
+      .click()
+    await expect(section.locator('.comic-cell')).toHaveCount(count)
+  }
+  await section.getByText('夜蓝', { exact: true }).click()
+  await expect(section.locator('.comic-sheet')).toHaveCSS('background-color', 'rgb(23, 32, 43)')
+  await section.getByText('喊叫', { exact: true }).click()
+  await expect(section.locator('.line-art path').first()).toHaveAttribute('fill', '#ffd800')
+  const contrast = section.getByRole('slider', { name: '对比度' })
+  await contrast.press('End')
+  await expect(section.locator('.comic-cell svg').first()).toHaveCSS('filter', /contrast\(2\)/)
+  await section.getByText('还原调色').click()
+  await expect(contrast).toHaveValue('0')
+  await expect(section.locator('figcaption')).toContainText('夜蓝主题')
+  await section.getByText('调色板教程').click()
+  await expect(page).toHaveURL(/\/docs\/palette\/$/)
+  await expect(page.locator('article')).toContainText('填充与描边')
+})
+
+test('导入录音、角色配音与开发版文本转语音标识', async ({ page }) => {
+  await page.goto('/#voices', { waitUntil: 'networkidle' })
+  const section = page.locator('#voices')
+  await expect(section.locator('.voice-detail:visible')).toContainText('WAV')
+  await section.getByRole('button', { name: 'ElevenLabs 配音' }).click()
+  await expect(section.locator('.voice-detail:visible')).toContainText('生成缺失配音')
+  await section.getByRole('button', { name: /多页文本转语音/ }).click()
+  await expect(section.locator('.voice-detail:visible')).toContainText('当前下载的 Mac 1.5 尚未包含')
+  await section.getByText('了解开发版流程').click()
+  await expect(page).toHaveURL(/\/docs\/speech\/$/)
+  await expect(page.locator('.guide-preview')).toContainText('开发中')
+  await expect(page.locator('article')).toContainText('提取画面文字')
+  await page.getByText('查看当前版本的配音步骤').click()
+  await expect(page).toHaveURL(/\/docs\/elevenlabs\/$/)
+  await expect(page.locator('article')).toContainText('试听')
+})
+
+test('手机可访问两组新增交互和教程', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/#styles', { waitUntil: 'networkidle' })
+  await page.locator('#styles').getByText('玫瑰', { exact: true }).click()
+  await page.locator('#styles').getByText('警示', { exact: true }).click()
+  await expect(page.locator('#styles figcaption')).toContainText('警示气泡')
+  await page.locator('#styles').getByText('多格构图教程').click()
+  await expect(page.locator('article')).toContainText('多格漫画')
+  await page.goto('/#voices', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /多页文本转语音/ }).click()
+  await expect(page.locator('.development')).toBeVisible()
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
+})

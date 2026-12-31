@@ -650,3 +650,40 @@
     opacity: 0.45;
   }
 }
+.module-group a[data-preview] {
+  gap: 7px;
+}
+.module-group a[data-preview]::after,
+.guide-preview strong {
+  content: attr(data-preview);
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: #5e4100;
+  background: #ffea9c;
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+.module-group a[data-preview][aria-current] svg:last-child {
+  display: none;
+}
+.guide-preview {
+  color: #624916;
+  background: #fff7d7;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 16px;
+  line-height: 1.85;
+  font-size: 15px;
+}
+.guide-preview strong {
+  font-size: 14px;
+  margin-right: 4px;
+  padding-block: 0;
+}
+.guide-preview a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

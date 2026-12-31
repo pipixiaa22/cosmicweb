@@ -1,21 +1,22 @@
 ---
 import { Clapperboard, AudioLines, ListOrdered, MonitorPlay, ArrowRight } from 'lucide-react'
+import VoicePaths from './VoicePaths.astro'
 import Ink from './Ink.astro'
 const beats = [
   [
     ListOrdered,
-    '编排镜头与对白',
-    '选好漫画页，按角色发言顺序点选气泡。镜头可以重排，原稿页序保持不变。',
+    '把漫画页排成镜头',
+    '在「做视频」里选页、拖动镜头，按说话顺序点选气泡。双联气泡里的两句话也能分开出场。',
   ],
   [
     AudioLines,
-    '让文字跟着声音出现',
-    '拖入自己的录音，或连接 ElevenLabs 给角色配音。在波形上标记停顿，逐字校准。',
+    '导入录音，或用 ElevenLabs 配音',
+    '一条长录音可以分给多句台词。按角色选音色，给缺少录音的对白配音，再对着波形逐字校准。',
   ],
   [
     MonitorPlay,
     '预览全片，导出 MP4',
-    '调整每页停留时间和转场，配上音乐。支持横屏、竖屏，最高可导出 4K。',
+    '调好句前停顿和翻页转场，让配乐在人声出现时自动降低。预览后导出横屏或竖屏 MP4，最高支持 4K。',
   ],
 ] as const
 ---
@@ -49,6 +50,9 @@ const beats = [
       <a class="btn primary" href="/docs/film/">
         查看成片教程 <ArrowRight />
       </a>
+      <a class="voice-jump" href="#voices">
+        查看配音方式 ↓
+      </a>
     </div>
     <figure>
       <video
@@ -64,6 +68,7 @@ const beats = [
       <figcaption>《望潮岬》 · 14 秒无声样片</figcaption>
     </figure>
   </div>
+  <VoicePaths />
 </section>
 <script>
   const film = document.querySelector<HTMLVideoElement>('#film video')!
@@ -88,6 +93,14 @@ const beats = [
   observer.observe(film)
 </script>
 <style>
+  .voice-jump {
+    display: inline-block;
+    margin-left: 22px;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
   #film {
     background: #fff9e9;
   }
@@ -188,6 +201,10 @@ const beats = [
     h2 {
       margin: 0;
       font-size: clamp(29px, 8vw, 38px);
+    }
+    .voice-jump {
+      order: 4;
+      margin: 0;
     }
     figure {
       order: 1;

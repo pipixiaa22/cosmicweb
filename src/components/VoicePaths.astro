@@ -1,0 +1,293 @@
+---
+import { Image } from 'astro:assets'
+import { ArrowRight, Mic, AudioLines, FileText } from 'lucide-react'
+import wave from '../assets/guide/sync.png'
+import roles from '../assets/guide/film-roles.png'
+import script from '../assets/guide/film-speech-preview.png'
+const paths = [
+  {
+    title: '导入录音',
+    icon: Mic,
+    image: wave,
+    alt: '在波形上给“是风吗”逐字打点',
+    slug: 'voice',
+    heading: '一段长录音，分给多句对白。',
+    steps: [
+      ['单句配音', '把 WAV、M4A 或 MP3 拖到画面里的气泡，或右侧对应的台词上。'],
+      [
+        '批量导入',
+        '把多份录音拖到角色卡，按文件名核对。只有一条长录音时，选中连续台词，边听边按 M 分句。',
+      ],
+      ['校准显字', '点选要同步的字，播放时按 M 打点。拖动波形上的标记，让文字跟着声音出现。'],
+    ],
+    link: '学习导入和分句',
+  },
+  {
+    title: 'ElevenLabs 配音',
+    icon: AudioLines,
+    image: roles,
+    alt: '在「角色与音色」中连接个人 ElevenLabs 账号并分配角色',
+    slug: 'elevenlabs',
+    heading: '选好音色，让角色读出台词。',
+    steps: [
+      ['连接账号', '在 Mac 版「角色与音色」中连接自己的 ElevenLabs 账号，选择模型并试听音色。'],
+      ['分配角色', '给同一角色的多句对白指定音色，也能单独调整一句。自己的录音和合成语音可以混用。'],
+      ['生成缺失配音', '先核对朗读稿与音色，再确认生成。返回时间线试听，调整对白之间的停顿。'],
+    ],
+    link: '查看 ElevenLabs 设置',
+  },
+  {
+    title: '多页文本转语音',
+    icon: FileText,
+    image: script,
+    alt: '开发版文本转语音编辑器，按页查看对白并批量设置音色',
+    slug: 'speech',
+    heading: '把画面里的文字带进配音稿。',
+    steps: [
+      [
+        '按页提取',
+        '按分镜和发言顺序载入气泡对白。还能补选文字层，在 Mac 上识别图片里的字，核对后加入旁白。',
+      ],
+      ['修改朗读稿', '给同一角色批量选音色，单独修改读音或补上语气标签，画面里的字保持原样。'],
+      [
+        '按原句回填',
+        '勾选需要配音的台词，核对字符数和请求数。确认生成后逐句放回时间线，旧录音保留为候选。',
+      ],
+    ],
+    link: '了解开发版流程',
+    preview: true,
+  },
+]
+---
+
+<section class="voices wrap" id="voices" aria-label="漫画配音">
+  <h3>导入录音，或用 ElevenLabs 配音。</h3>
+  <div class="voice-options" role="group" aria-label="配音方式">
+    {paths.map(({ title, icon: Icon, preview }, i) => (
+      <button aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={'voice-' + i}>
+        <Icon size={19} />
+        {title}
+        {preview && <small>开发中</small>}
+      </button>
+    ))}
+  </div>
+  {paths.map(({ image, title, alt, slug, heading, steps, link, preview }, i) => (
+    <div class="voice-detail" id={'voice-' + i} hidden={i !== 0}>
+      <div class="voice-info">
+        <h4>{heading}</h4>
+        {preview && <p class="development">开发版预览 · 当前下载的 Mac 1.5 尚未包含此编辑器。</p>}
+        <ol>
+          {steps.map(([name, copy]) => (
+            <li>
+              <strong>{name}</strong>
+              {copy}
+            </li>
+          ))}
+        </ol>
+        <a href={'/docs/' + slug + '/'}>
+          {link}
+          <ArrowRight size={16} />
+        </a>
+      </div>
+      <div class="voice-image">
+        <Image
+          style={{
+            aspectRatio: image.width + '/' + image.height,
+            '--max-shot': (385 * image.width) / image.height + 'px',
+          }}
+          src={image}
+          alt={alt}
+          width={Math.min(image.width, 1300)}
+          quality={92}
+          format="webp"
+        />
+        <p>{preview ? '开发版界面 · 示例数据' : title + ' · Mac 1.5'}</p>
+      </div>
+    </div>
+  ))}
+  <p class="voice-privacy">
+    本地录音和手动校准可离线使用。ElevenLabs
+    会收到确认的朗读稿与音色设置，在线对齐还会发送选中的录音片段，可能产生费用。
+  </p>
+</section>
+<script>
+  const options = document.querySelectorAll<HTMLButtonElement>('.voice-options button')
+  options.forEach((option) =>
+    option.addEventListener('click', () => {
+      options.forEach((button) => {
+        const selected = button === option
+        button.setAttribute('aria-pressed', String(selected))
+        document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !selected
+      })
+    }),
+  )
+</script>
+<style>
+  .voices {
+    max-width: 1080px;
+    border-top: 2px dashed #d6cbaf;
+    margin-top: clamp(52px, 5vw, 84px);
+    padding-top: clamp(48px, 5vw, 78px);
+  }
+  h3 {
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    transform: skew(-4deg);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .voice-options {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 28px 0 38px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: var(--border);
+    border-radius: 11px;
+    background: white;
+    font-weight: 650;
+    transition: translate 0.18s;
+  }
+  button:hover {
+    translate: 0 -2px;
+  }
+  button[aria-pressed='true'] {
+    background: var(--lilac);
+    box-shadow: 3px 3px var(--ink);
+  }
+  small {
+    font-size: 12px;
+    font-weight: 650;
+    background: #ffdf58;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .voice-detail:not([hidden]) {
+    display: grid;
+    grid-template-columns: 45% 49%;
+    align-items: center;
+    gap: 6%;
+    animation: voice-in 0.32s cubic-bezier(0.25, 1.22, 0.56, 1);
+  }
+  @keyframes voice-in {
+    from {
+      transform: translateY(9px) scale(0.985);
+      opacity: 0.55;
+    }
+  }
+  h4 {
+    font-size: clamp(21px, 1.85vw, 28px);
+    line-height: 1.4;
+    font-weight: 750;
+    margin-bottom: 19px;
+  }
+  .development {
+    font-size: 14px;
+    font-weight: 600;
+    color: #693d21;
+    margin-bottom: 16px;
+  }
+  ol {
+    display: grid;
+    gap: 15px;
+    line-height: 1.75;
+    color: #514957;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: 17px;
+  }
+  a {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 650;
+    color: #6634ce;
+    margin-top: 22px;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .voice-image {
+    text-align: center;
+    align-self: center;
+  }
+  .voice-image img {
+    height: auto;
+    width: 100%;
+    border-radius: 13px;
+    border: var(--border);
+    box-shadow: 5px 6px var(--ink);
+    max-height: 385px;
+    object-fit: contain;
+    max-width: var(--max-shot);
+    margin: auto;
+    background: #fff;
+  }
+  .voice-image p,
+  .voice-privacy {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #665f6b;
+    text-align: center;
+  }
+  .voice-image p {
+    margin-top: 17px;
+  }
+  .voice-privacy {
+    margin-top: 32px;
+  }
+  @media (max-width: 880px) {
+    .voices {
+      max-width: 600px;
+    }
+    .voice-detail:not([hidden]) {
+      grid-template-columns: 1fr;
+      gap: 23px;
+    }
+    .voice-options {
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 22px 0 28px;
+    }
+    button {
+      font-size: 14px;
+      padding: 9px;
+      gap: 5px;
+    }
+    .voice-image img {
+      max-height: none;
+      max-width: 100%;
+    }
+    .voice-privacy {
+      margin-top: 17px;
+      text-align: left;
+    }
+  }
+  @media (max-width: 540px) {
+    h3 {
+      font-size: clamp(25px, 6vw, 30px);
+      text-align: left;
+      max-width: 13em;
+    }
+    .voice-options {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+    }
+    button:last-child {
+      grid-column: span 2;
+    }
+    ol {
+      font-size: 15px;
+    }
+  }
+</style>
