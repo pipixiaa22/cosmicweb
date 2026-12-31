@@ -7,8 +7,8 @@ const links = Array.from(modules.querySelectorAll<HTMLAnchorElement>('a'))
 const empty = document.getElementById('no-matches')!
 const mobile = matchMedia('(max-width: 870px)')
 
+const active = modules.querySelector<HTMLElement>('[aria-current]')!
 function positionActive() {
-  const active = modules.querySelector<HTMLElement>('[aria-current]')!
   const box = active.getBoundingClientRect()
   const viewport = modules.getBoundingClientRect()
   if (box.bottom > viewport.bottom || box.top < viewport.top) {
@@ -63,10 +63,49 @@ document.addEventListener('keydown', (event) => {
     result?.focus()
   }
 })
-if (!mobile.matches) positionActive()
-window.addEventListener('pageshow', () => {
+// The guide uses static URLs. Hand off the position of the selected row
+// across documents, including Back/Forward restores from the browser cache.
+const key = 'ckrey:chapter'
+window.addEventListener('pagehide', () => {
+  document.body.classList.remove('switching')
+  try {
+    sessionStorage.setItem(
+      key,
+      JSON.stringify({
+        path: location.pathname,
+        time: Date.now(),
+        scroll: modules.scrollTop,
+        top: active.hidden || mobile.matches ? null : active.getBoundingClientRect().top,
+      }),
+    )
+  } catch {
+    /* Storage is optional. */
+  }
+})
+function enterChapter() {
   setOpen(false)
-  filter()
+  if (input.value) filter()
+  let previous
+  try {
+    previous = JSON.parse(sessionStorage.getItem(key) || 'null')
+    sessionStorage.removeItem(key)
+  } catch {
+    /* Keep normal document navigation. */
+  }
+  const changed = previous && previous.path !== location.pathname && Date.now() - previous.time < 10000
+  if (!mobile.matches) {
+    if (changed) modules.scrollTop = previous.scroll
+    positionActive()
+  }
+  if (!changed) return
+  const delta =
+    previous.top === null || mobile.matches ? 0 : previous.top - active.getBoundingClientRect().top
+  active.style.setProperty('--selection-offset', delta + 'px')
+  document.body.classList.add('switching')
+}
+enterChapter()
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) enterChapter()
 })
 
 const copy = document.querySelector<HTMLButtonElement>('#copy-topic')!

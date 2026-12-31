@@ -82,3 +82,31 @@ test('phone navigation and directory work at narrow widths', async ({ page }) =>
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
   }
 })
+
+test('wide guide keeps compact gutters and slides the selected row across chapters', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1640, height: 1026 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    document.addEventListener('animationstart', (event) => {
+      if (event.animationName === 'slide-selection') document.body.dataset.slide = 'yes'
+    })
+  })
+  await page.goto('/docs/', { waitUntil: 'networkidle' })
+  const heading = await page.locator('.docs-heading').boundingBox()
+  expect(heading!.x).toBeLessThanOrEqual(32)
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/ckrey-64.png')
+  await expect(page.locator('.brand img')).toHaveAttribute('src', '/ckrey-192.png')
+  await page.locator('.docs-modules a[href="/docs/panels/"]').click()
+  await expect(page.locator('body')).toHaveAttribute('data-slide', 'yes')
+  await expect(page.locator('.docs-modules [aria-current]')).toHaveText('漫画分格')
+  await page.setViewportSize({ width: 1280, height: 680 })
+  await page.locator('.docs-modules').evaluate((el) => (el.scrollTop = el.scrollHeight))
+  const scroll = await page.locator('.docs-modules').evaluate((el) => el.scrollTop)
+  await page.locator('.docs-modules a[href="/docs/shortcuts/"]').click()
+  await expect(page.locator('body')).toHaveAttribute('data-slide', 'yes')
+  expect(await page.locator('.docs-modules').evaluate((el) => el.scrollTop)).toBeCloseTo(scroll, 0)
+  await page.goBack()
+  await expect(page.locator('.docs-modules [aria-current]')).toHaveText('漫画分格')
+})

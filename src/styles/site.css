@@ -72,6 +72,10 @@ textarea {
   line-height: 1;
   transform: skew(-6deg);
 }
+.brand img {
+  height: auto;
+  transform: skew(6deg) scale(1.15);
+}
 .site-head nav {
   display: flex;
   align-items: center;
